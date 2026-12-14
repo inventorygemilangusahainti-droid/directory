@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaris-App (Folder htdocs) | PT. GEMILANG USAHA INTI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#0f172a'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; padding: 16px !important; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- CONFIRM MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-100">
+            <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-900 mb-2">Konfirmasi</h3>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6">Yakin melanjutkan tindakan ini?</p>
+            <div class="flex justify-end gap-2">
+                <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">Batal</button>
+                <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DYNAMIC MODAL -->
+    <div id="app-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-100 my-8 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+                <h3 id="modal-title" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
+                <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 max-h-[82vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="hidden min-h-screen bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-brand-800 p-8 text-center text-white">
+                <div class="bg-white px-5 py-3 rounded-2xl inline-flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <svg class="h-12 w-auto" viewBox="0 0 265 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M52 24C44 13 28 11 19 20C10 29 10 44 20 54L60 90C67 96 67 104 59 107C51 110 42 106 37 99L27 87" stroke="#C53030" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M52 24C60 13 76 11 85 20C94 29 94 44 84 51H74L68 41L61 59L55 47L49 59L43 41L37 51H28" stroke="#C53030" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="21" cy="80" r="9.5" stroke="#C53030" stroke-width="4.5" fill="white"/>
+                        <text x="94" y="64" fill="#1E1414" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="900" font-size="31">CARE</text>
+                        <text x="94" y="96" fill="#1E1414" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="900" font-size="31">CONNECT</text>
+                    </svg>
+                </div>
+                <h1 class="font-display font-extrabold text-2xl">Inventaris-App (htdocs)</h1>
+                <p class="text-brand-200 text-xs uppercase tracking-widest mt-1">PT. GEMILANG USAHA INTI</p>
+            </div>
+            <form onsubmit="handleLoginSubmit(event)" class="p-8 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username</label>
+                    <input type="text" id="login-username" required value="adminjemen" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Sandi</label>
+                    <input type="password" id="login-password" required value="123" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-600">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm shadow-md transition">
+                    Masuk ke Sistem
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="min-h-screen flex">
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden"></div>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-white px-2 py-1.5 rounded-xl flex items-center justify-center shrink-0">
+                        <svg class="h-7 w-auto" viewBox="0 0 265 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M52 24C44 13 28 11 19 20C10 29 10 44 20 54L60 90C67 96 67 104 59 107C51 110 42 106 37 99L27 87" stroke="#C53030" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M52 24C60 13 76 11 85 20C94 29 94 44 84 51H74L68 41L61 59L55 47L49 59L43 41L37 51H28" stroke="#C53030" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="21" cy="80" r="9.5" stroke="#C53030" stroke-width="5" fill="white"/>
+                            <text x="94" y="64" fill="#1E1414" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="900" font-size="31">CARE</text>
+                            <text x="94" y="96" fill="#1E1414" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="900" font-size="31">CONNECT</text>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-display font-bold text-white text-sm truncate">Inventaris-App</h1>
+                        <p class="text-[9px] font-semibold text-amber-400 uppercase truncate">PT. GEMILANG USAHA INTI</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm select-none">
+                <button type="button" onclick="navigate('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-squares-four text-lg text-brand-400"></i><span>DASHBOARD</span>
+                </button>
+                <button type="button" onclick="navigate('stok')" data-nav="stok" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-package text-lg text-emerald-400"></i><span>STOK BARANG</span>
+                </button>
+                <button type="button" onclick="navigate('distributor')" data-nav="distributor" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-buildings text-lg text-sky-400"></i><span>DATA DISTRIBUTOR</span>
+                </button>
+                <button type="button" onclick="navigate('sales')" data-nav="sales" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-users-three text-lg text-indigo-400"></i><span>DATA SALES</span>
+                </button>
+                <button type="button" onclick="navigate('penjualan')" data-nav="penjualan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-shopping-cart text-lg text-amber-400"></i><span>PENJUALAN</span>
+                </button>
+                <button type="button" onclick="navigate('barang-masuk')" data-nav="barang-masuk" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-arrow-square-in text-lg text-teal-400"></i><span>BARANG MASUK</span>
+                </button>
+                <button type="button" onclick="navigate('barang-keluar')" data-nav="barang-keluar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-arrow-square-out text-lg text-rose-400"></i><span>BARANG KELUAR</span>
+                </button>
+                <button type="button" onclick="navigate('laporan')" data-nav="laporan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-chart-line-up text-lg text-purple-400"></i><span>LAPORAN</span>
+                </button>
+                <button type="button" onclick="navigate('pengaturan')" data-nav="pengaturan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i class="ph ph-gear text-lg text-slate-400"></i><span>PENGATURAN</span>
+                </button>
+                <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-rose-400 hover:bg-rose-950/50 transition mt-2">
+                    <i class="ph ph-sign-out text-lg"></i><span>LOGOUT</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/40 flex items-center gap-3">
+                <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-sm shrink-0">AD</div>
+                <div class="min-w-0">
+                    <p id="sidebar-name" class="text-xs font-semibold text-white truncate">AdminGUI</p>
+                    <p id="sidebar-role" class="text-[11px] text-slate-400 truncate">Administrator</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 no-print">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600">
+                        <i class="ph ph-list text-xl"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span>PT. GEMILANG USAHA INTI</span>
+                            <span>/</span>
+                            <span id="breadcrumb-parent" class="font-medium text-brand-600">htdocs</span>
+                        </div>
+                        <h2 id="page-title" class="font-display font-bold text-lg sm:text-xl text-slate-900">Dashboard</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200/70">
+                        <i class="ph-fill ph-folder-notch"></i> Folder: htdocs
+                    </span>
+                    <span id="live-clock" class="hidden md:inline-block px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-medium"></span>
+                    <button type="button" onclick="confirmResetDemo()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="ph ph-arrows-clockwise"></i><span>Reset Data Demo</span>
+                    </button>
+                </div>
+            </header>
+
+            <main id="app-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></main>
+
+            <footer class="border-t border-slate-200/80 bg-white px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 no-print">
+                <p>&copy; 2026 <strong class="text-slate-700">PT. GEMILANG USAHA INTI</strong> — Folder Web <code class="font-mono">htdocs/index.html</code></p>
+                <p>Domain: <strong class="text-brand-700">www.bailisshop.my.id</strong></p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONSTANTA & DATA AWAL (TERMASUK DATA 1 BULAN SALES & TRANSAKSI)
+        // =========================================================================
+        const STORAGE_KEY = 'inventaris_app_gui_htdocs_v3';
+
+        function getTodayStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        function createSvgBadge(text, bg = '#1d4ed8') {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="44" viewBox="0 0 120 44"><rect width="120" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><path d="M16 28 C28 12, 42 34, 56 18 C68 8, 82 32, 102 20" stroke="${bg}" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="60" y="39" font-family="sans-serif" font-size="8" fill="#64748b" text-anchor="middle">${text}</text></svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_DATA = {
+            currentUser: { id: 'USR-01', username: 'adminjemen', name: 'AdminGUI', role: 'Administrator' },
+            users: [
+                { id: 'USR-01', username: 'adminjemen', password: '123', name: 'AdminGUI', role: 'Administrator', status: 'Aktif' },
+                { id: 'USR-02', username: 'owner', password: '123', name: 'Direktur Utama', role: 'Owner', status: 'Aktif' },
+                { id: 'USR-03', username: 'gudang', password: '123', name: 'Rina Marlina', role: 'Gudang', status: 'Aktif' },
+                { id: 'USR-04', username: 'finance', password: '123', name: 'Siska Amelia', role: 'Finance', status: 'Aktif' },
+                { id: 'USR-05', username: 'salesmgr', password: '123', name: 'Budi Santoso', role: 'Sales Manager', status: 'Aktif' },
+                { id: 'USR-06', username: 'fahris', password: '123', name: 'Fahris', role: 'Fahris', status: 'Aktif' },
+                { id: 'USR-07', username: 'mey', password: '123', name: 'Mey', role: 'Mey', status: 'Aktif' },
+                { id: 'USR-08', username: 'andi', password: '123', name: 'Andi', role: 'Andi', status: 'Aktif' },
+                { id: 'USR-09', username: 'tio', password: '123', name: 'Tio', role: 'Tio', status: 'Aktif' },
+                { id: 'USR-10', username: 'tian', password: '123', name: 'Tian', role: 'Tian', status: 'Aktif' }
+            ],
+            products: [
+                { id: 'BRG-001', kode: 'CC-F302', nama: 'Alat Bantu Dengar BTE Standar (Serial CC-F302)', modelKelompok: 'BTE Hearing Aid Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 450000, hargaJual: 620000, stok: 18, minStok: 5 },
+                { id: 'BRG-002', kode: 'CC-F306', nama: 'Alat Bantu Dengar BTE Digital (Serial CC-F306)', modelKelompok: 'BTE Hearing Aid Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 520000, hargaJual: 710000, stok: 15, minStok: 5 },
+                { id: 'BRG-003', kode: 'CC-F307', nama: 'Alat Bantu Dengar BTE Power Plus (Serial CC-F307)', modelKelompok: 'BTE Hearing Aid Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 580000, hargaJual: 790000, stok: 12, minStok: 5 },
+                { id: 'BRG-004', kode: 'CC-F331', nama: 'Alat Bantu Dengar ITE Mini (Serial CC-F331)', modelKelompok: 'ITE & Pocket Hearing Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 640000, hargaJual: 850000, stok: 14, minStok: 5 },
+                { id: 'BRG-005', kode: 'CC-F332', nama: 'Alat Bantu Dengar ITE Noise Reduction (Serial CC-F332)', modelKelompok: 'ITE & Pocket Hearing Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 690000, hargaJual: 920000, stok: 11, minStok: 5 },
+                { id: 'BRG-006', kode: 'CC-F335', nama: 'Alat Bantu Dengar ITE Rechargeable (Serial CC-F335)', modelKelompok: 'ITE & Pocket Hearing Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 780000, hargaJual: 1050000, stok: 10, minStok: 4 },
+                { id: 'BRG-007', kode: 'CC-F337', nama: 'Alat Bantu Dengar ITE Dual Mic (Serial CC-F337)', modelKelompok: 'ITE & Pocket Hearing Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 820000, hargaJual: 1100000, stok: 9, minStok: 4 },
+                { id: 'BRG-008', kode: 'CZ-R06', nama: 'Alat Bantu Dengar Rechargeable Dock (Serial CZ-R06)', modelKelompok: 'ITE & Pocket Hearing Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 890000, hargaJual: 1180000, stok: 8, minStok: 4 },
+                { id: 'BRG-009', kode: 'CC-B350A', nama: 'Alat Bantu Dengar Pocket Bodyworn (Serial CC-B350A)', modelKelompok: 'ITE & Pocket Hearing Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 390000, hargaJual: 540000, stok: 16, minStok: 5 },
+                { id: 'BRG-010', kode: 'CZ-B501', nama: 'Alat Bantu Dengar Heavy Duty (Serial CZ-B501)', modelKelompok: 'BTE Hearing Aid Series', kategori: 'Serial Alat Bantu Dengar', satuan: 'Unit', hargaBeli: 710000, hargaJual: 960000, stok: 7, minStok: 5 },
+                { id: 'BRG-011', kode: 'CC-S602', nama: 'Monitor Tekanan Darah Lengan Atas (Serial CC-S602)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 280000, hargaJual: 395000, stok: 22, minStok: 6 },
+                { id: 'BRG-012', kode: 'CC-S691L', nama: 'Monitor Tekanan Darah LCD Besar (Serial CC-S691L)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 310000, hargaJual: 435000, stok: 19, minStok: 6 },
+                { id: 'BRG-013', kode: 'CC-S692L', nama: 'Monitor Tekanan Darah Voice Guide (Serial CC-S692L)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 335000, hargaJual: 465000, stok: 17, minStok: 6 },
+                { id: 'BRG-014', kode: 'CC-S693L', nama: 'Monitor Tekanan Darah Dual User Memory (Serial CC-S693L)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 350000, hargaJual: 490000, stok: 14, minStok: 5 },
+                { id: 'BRG-015', kode: 'CC-603', nama: 'Monitor Tekanan Darah Klinis Digital (Serial CC-603)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 365000, hargaJual: 510000, stok: 12, minStok: 5 },
+                { id: 'BRG-016', kode: 'CP-S217', nama: 'Monitor Tekanan Darah Portable Compact (Serial CP-S217)', modelKelompok: 'Wrist & Compact BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 260000, hargaJual: 375000, stok: 15, minStok: 5 },
+                { id: 'BRG-017', kode: 'CC-B606', nama: 'Monitor Tekanan Darah Pergelangan Tangan (Serial CC-B606)', modelKelompok: 'Wrist & Compact BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 245000, hargaJual: 350000, stok: 13, minStok: 5 },
+                { id: 'BRG-018', kode: 'CC-B607', nama: 'Monitor Tekanan Darah Wrist Pro (Serial CC-B607)', modelKelompok: 'Wrist & Compact BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 270000, hargaJual: 385000, stok: 11, minStok: 5 },
+                { id: 'BRG-019', kode: 'BP-01', nama: 'Tensimeter Digital Otomatis BP-01 (Serial BP-01)', modelKelompok: 'Wrist & Compact BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 230000, hargaJual: 330000, stok: 14, minStok: 5 },
+                { id: 'BRG-020', kode: 'BP-02', nama: 'Tensimeter Digital Otomatis BP-02 (Serial BP-02)', modelKelompok: 'Wrist & Compact BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 255000, hargaJual: 360000, stok: 10, minStok: 4 },
+                { id: 'BRG-021', kode: 'BP-03', nama: 'Tensimeter Digital Backlight BP-03 (Serial BP-03)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 295000, hargaJual: 415000, stok: 9, minStok: 4 },
+                { id: 'BRG-022', kode: 'BP-04', nama: 'Tensimeter Digital USB Type-C BP-04 (Serial BP-04)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 325000, hargaJual: 455000, stok: 6, minStok: 4 },
+                { id: 'BRG-023', kode: 'BP-05', nama: 'Tensimeter Digital Smart Bluetooth BP-05 (Serial BP-05)', modelKelompok: 'Upper Arm BPM Series', kategori: 'Serial Monitor Tekanan Darah Elektronik', satuan: 'Unit', hargaBeli: 395000, hargaJual: 550000, stok: 4, minStok: 5 }
+            ],
+            distributors: [
+                { id: 'DST-01', kode: 'SUP-ALK-01', nama: 'PT. Medika Utama Nusantara', kontak: 'Hendra Wijaya', telepon: '021-55891234', alamat: 'Jl. Daan Mogot Km. 11, Jakarta Barat', kategori: 'Serial Alat Bantu Dengar' },
+                { id: 'DST-02', kode: 'SUP-ALK-02', nama: 'CV. Sentosa Alkes Indonesia', kontak: 'Siti Aminah', telepon: '021-59028811', alamat: 'Kawasan Industri Cikupa Mas, Tangerang', kategori: 'Serial Monitor Tekanan Darah Elektronik' },
+                { id: 'DST-03', kode: 'SUP-ALK-03', nama: 'PT. Global Diagnostik Mandiri', kontak: 'Robert Tan', telepon: '021-88945520', alamat: 'Jl. Raya Narogong Km. 7, Bekasi', kategori: 'Serial Monitor Tekanan Darah Elektronik' },
+                { id: 'DST-04', kode: 'SUP-ALK-04', nama: 'PT. Bina Sehat Audiologi', kontak: 'dr. Maya Kusuma', telepon: '021-72451109', alamat: 'Jl. Fatmawati Raya No. 45, Jakarta Selatan', kategori: 'Serial Alat Bantu Dengar' },
+                { id: 'DST-05', kode: 'SUP-ALK-05', nama: 'CV. Prima Care Medical Supply', kontak: 'Fajar Nugroho', telepon: '021-65109988', alamat: 'Jl. Danau Sunter Utara Blok G, Jakarta Utara', kategori: 'Alat Kesehatan Umum' }
+            ],
+            salesTeam: [
+                { id: 'SLS-01', nama: 'Andi Saputra', wilayah: 'RS & Klinik Jakarta Barat', hp: '0812-8890-1122', target: 35000000, status: 'Aktif', kunjunganBulanIni: 24, targetKunjungan: 30, closingBulanIni: 9, foto: '', ttd: createSvgBadge('TTD Andi Saputra', '#1d4ed8') },
+                { id: 'SLS-02', nama: 'Dewi Lestari', wilayah: 'Apotek & Alkes Jakarta Selatan', hp: '0813-7745-3390', target: 30000000, status: 'Aktif', kunjunganBulanIni: 27, targetKunjungan: 30, closingBulanIni: 11, foto: '', ttd: createSvgBadge('TTD Dewi Lestari', '#0d9488') },
+                { id: 'SLS-03', nama: 'Rizky Ramadhan', wilayah: 'Tangerang & Serpong', hp: '0857-1120-9988', target: 25000000, status: 'Aktif', kunjunganBulanIni: 18, targetKunjungan: 25, closingBulanIni: 5, foto: '', ttd: createSvgBadge('TTD Rizky Ramadhan', '#7c3aed') }
+            ],
+            salesVisits: [
+                { id: 'KNJ-01', tanggal: getTodayStr(-1), salesId: 'SLS-01', tujuan: 'RSU Bhakti Medika Jakarta', jenis: 'Demo Alat Bantu Dengar', hasil: 'Closing Order', catatan: 'Order 5 unit CC-F302 & 8 unit CC-S602', foto: '', ttd: createSvgBadge('TTD PIC RS Bhakti') },
+                { id: 'KNJ-02', tanggal: getTodayStr(-4), salesId: 'SLS-02', tujuan: 'Apotek Sehat Sentosa Depok', jenis: 'Presentasi Katalog BPM', hasil: 'Closing Order', catatan: 'Pengadaan rutin tensimeter & dock', foto: '', ttd: createSvgBadge('TTD Apotek Sehat', '#0d9488') },
+                { id: 'KNJ-03', tanggal: getTodayStr(-11), salesId: 'SLS-03', tujuan: 'RS Sari Asih Karawaci', jenis: 'Follow Up Penawaran', hasil: 'Follow Up Penawaran', catatan: 'Menunggu persetujuan bagian pengadaan', foto: '', ttd: createSvgBadge('TTD RS Sari Asih', '#7c3aed') },
+                { id: 'KNJ-04', tanggal: getTodayStr(-19), salesId: 'SLS-01', tujuan: 'Klinik THT Permata Hijau', jenis: 'Presentasi & Demo Alkes', hasil: 'Closing Order', catatan: 'Repeat order seri BTE & ITE', foto: '', ttd: createSvgBadge('TTD Klinik THT') }
+            ],
+            salesTransactions: [
+                { id: 'INV-20261204-001', tanggal: getTodayStr(0), salesId: 'SLS-01', pelanggan: 'RSU Bhakti Medika Jakarta', keterangan: '5x CC-F302, 8x CC-S602', total: 6260000 },
+                { id: 'INV-20261204-002', tanggal: getTodayStr(0), salesId: 'SLS-02', pelanggan: 'Apotek Sehat Sentosa Depok', keterangan: '4x CZ-R06, 10x BP-01', total: 8020000 },
+                { id: 'INV-20261125-003', tanggal: getTodayStr(-9), salesId: 'SLS-03', pelanggan: 'Klinik Medika Serpong', keterangan: '6x CC-S691L, 4x BP-03', total: 4270000 },
+                { id: 'INV-20261116-004', tanggal: getTodayStr(-18), salesId: 'SLS-01', pelanggan: 'RS Pelni Petamburan', keterangan: '10x CC-F306, 5x CC-603', total: 9650000 },
+                { id: 'INV-20261108-005', tanggal: getTodayStr(-26), salesId: 'SLS-02', pelanggan: 'Apotek Kimia Farma Fatmawati', keterangan: '12x BP-02, 4x CC-F335', total: 8520000 }
+            ],
+            incomingGoods: [
+                { id: 'BM-20261201-01', tanggal: getTodayStr(-3), distributorId: 'DST-01', productId: 'BRG-001', qty: 80, noSuratJalan: 'SJ/MUN/XII/011' },
+                { id: 'BM-20261202-02', tanggal: getTodayStr(-2), distributorId: 'DST-04', productId: 'BRG-006', qty: 66, noSuratJalan: 'SJ/BSA/XII/024' },
+                { id: 'BM-20261203-03', tanggal: getTodayStr(-1), distributorId: 'DST-02', productId: 'BRG-011', qty: 80, noSuratJalan: 'SJ/SAI/XII/052' },
+                { id: 'BM-20261204-04', tanggal: getTodayStr(0), distributorId: 'DST-03', productId: 'BRG-019', qty: 60, noSuratJalan: 'SJ/GDM/XII/089' }
+            ],
+            outgoingGoods: [
+                { id: 'BK-20261202-01', tanggal: getTodayStr(-2), productId: 'BRG-002', qty: 1, jenis: 'Peminjaman Demo Alkes', penerima: 'Klinik THT Permata Hijau', statusPeminjaman: 'Dikembalikan' },
+                { id: 'BK-20261204-02', tanggal: getTodayStr(0), productId: 'BRG-023', qty: 1, jenis: 'Peminjaman Demo Alkes', penerima: 'RS Harapan Bunda', statusPeminjaman: 'Belum Dikembalikan' }
+            ]
+        };
+
+        let appState = loadData();
+        let currentPage = 'dashboard';
+        let salesChartInstance = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+                    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed.salesVisits)) parsed.salesVisits = JSON.parse(JSON.stringify(DEFAULT_DATA.salesVisits));
+                if (!Array.isArray(parsed.salesTeam)) parsed.salesTeam = JSON.parse(JSON.stringify(DEFAULT_DATA.salesTeam));
+                if (!Array.isArray(parsed.salesTransactions)) parsed.salesTransactions = JSON.parse(JSON.stringify(DEFAULT_DATA.salesTransactions));
+                return parsed;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Gagal menyimpan:', e);
+            }
+        }
+        const saveState = saveData;
+
+        // =========================================================================
+        // 2. UTILITAS UMUM (RUPIAH, TOAST, MODAL, EXCEL CSV, TANDA TANGAN)
+        // =========================================================================
+        function formatRupiah(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(num) || 0);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'warning' ? 'bg-amber-500' : type === 'info' ? 'bg-brand-700' : 'bg-emerald-600';
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg ${bg} text-white text-xs sm:text-sm font-medium transition-all`;
+            toast.innerHTML = `<i class="ph-fill ph-check-circle text-lg shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function showConfirm(title, message, onOk) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+            cancelBtn.onclick = close;
+            okBtn.onclick = () => { close(); onOk(); };
+        }
+
+        function openModal(title, html) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = html;
+            const m = document.getElementById('app-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('app-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function exportCSV(filename, headers, rows) {
+            const csv = [headers.join(';'), ...rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`File "${filename}" berhasil diunduh!`, 'success');
+        }
+
+        function confirmResetDemo() {
+            showConfirm('Reset Data Demo?', 'Kembalikan seluruh data htdocs ke data awal PT. GEMILANG USAHA INTI?', () => {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+                appState = loadData();
+                renderCurrentView();
+                showToast('Data demo berhasil di-reset!', 'info');
+            });
+        }
+
+        // Helper Kanvas Tanda Tangan Digital & Upload Foto
+        function initSignaturePad(canvasId, initialDataUrl = '') {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            canvas.dataset.dirty = initialDataUrl ? '1' : '0';
+
+            if (initialDataUrl) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                img.src = initialDataUrl;
+            }
+
+            let drawing = false;
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            const start = (e) => {
+                drawing = true;
+                canvas.dataset.dirty = '1';
+                const p = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            };
+            const move = (e) => {
+                if (!drawing) return;
+                if (e.cancelable) e.preventDefault();
+                const p = getPos(e);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            };
+            const end = () => { drawing = false; };
+
+            canvas.onmousedown = start;
+            canvas.onmousemove = move;
+            window.addEventListener('mouseup', end);
+            canvas.ontouchstart = start;
+            canvas.ontouchmove = move;
+            canvas.ontouchend = end;
+        }
+
+        function clearSignaturePad(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            canvas.dataset.dirty = '0';
+        }
+
+        function readImageFileAsDataUrl(fileInput, callback) {
+            const file = fileInput?.files?.[0];
+            if (!file) { callback(null); return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => callback(String(ev.target?.result || ''));
+            reader.onerror = () => callback(null);
+            reader.readAsDataURL(file);
+        }
+
+        // =========================================================================
+        // 3. AUTENTIKASI & NAVIGASI
+        // =========================================================================
+        function checkAuth() {
+            const loginEl = document.getElementById('login-screen');
+            const appEl = document.getElementById('main-app');
+            if (!appState.currentUser) {
+                loginEl.classList.remove('hidden');
+                appEl.classList.add('hidden');
+            } else {
+                loginEl.classList.add('hidden');
+                appEl.classList.remove('hidden');
+                const u = appState.currentUser;
+                document.getElementById('sidebar-name').textContent = u.name;
+                document.getElementById('sidebar-role').textContent = u.role;
+                document.getElementById('sidebar-avatar').textContent = u.name.substring(0, 2).toUpperCase();
+                renderCurrentView();
+            }
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const uname = document.getElementById('login-username').value.trim().toLowerCase();
+            const found = appState.users.find(u => u.username.toLowerCase() === uname) || appState.users[0];
+            appState.currentUser = { ...found };
+            saveData();
+            checkAuth();
+            showToast(`Selamat datang, ${found.name}!`, 'success');
+        }
+
+        function handleLogout() {
+            showConfirm('Keluar', 'Keluar dari sesi htdocs Inventaris-App?', () => {
+                appState.currentUser = null;
+                saveData();
+                checkAuth();
+            });
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function navigate(page, sub = 'main') {
+            currentPage = page;
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const active = btn.getAttribute('data-nav') === page;
+                btn.classList.toggle('bg-brand-700', active);
+                btn.classList.toggle('text-white', active);
+            });
+            renderCurrentView();
+        }
+
+        // =========================================================================
+        // 4. DASHBOARD + GRAFIK PENJUALAN REALTIME
+        // =========================================================================
+        function renderDashboardView() {
+            document.getElementById('breadcrumb-parent').textContent = 'Control panel (htdocs)';
+            document.getElementById('page-title').textContent = 'Dashboard';
+            const el = document.getElementById('app-content');
+            const u = appState.currentUser || { name: 'AdminGUI', username: 'adminjemen', role: 'Administrator' };
+
+            const distinctModels = [...new Set(appState.products.map(p => p.modelKelompok).filter(Boolean))].length || 4;
+            const totalIn = appState.incomingGoods.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+            const totalOut = appState.outgoingGoods.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+            const kembali = appState.outgoingGoods.filter(x => x.statusPeminjaman === 'Dikembalikan').length;
+            const belumKembali = appState.outgoingGoods.filter(x => x.statusPeminjaman === 'Belum Dikembalikan').length;
+
+            const today = getTodayStr(0);
+            const omzetHariIni = appState.salesTransactions.filter(t => t.tanggal === today).reduce((s, t) => s + (Number(t.total) || 0), 0);
+            const totalOmzet = appState.salesTransactions.reduce((s, t) => s + (Number(t.total) || 0), 0);
+
+            const cards = [
+                { count: distinctModels, title: 'Model Barang', bg: 'bg-emerald-600', page: 'stok' },
+                { count: appState.users.length, title: 'Pengguna', bg: 'bg-orange-500', page: 'pengaturan' },
+                { count: appState.distributors.length, title: 'Supplier', bg: 'bg-red-600', page: 'distributor' },
+                { count: appState.salesTransactions.length, title: 'Transaksi Penjualan', bg: 'bg-cyan-500', page: 'penjualan' },
+                { count: totalIn, title: 'Total Barang Masuk', bg: 'bg-blue-700', page: 'barang-masuk' },
+                { count: totalOut, title: 'Total Barang Keluar', bg: 'bg-purple-700', page: 'barang-keluar' },
+                { count: appState.incomingGoods.length, title: 'Total Transaksi Barang Masuk', bg: 'bg-orange-600', page: 'barang-masuk' },
+                { count: appState.outgoingGoods.length, title: 'Total Transaksi Barang Keluar', bg: 'bg-sky-600', page: 'barang-keluar' },
+                { count: kembali, title: 'Peminjaman Dikembalikan', bg: 'bg-green-700', page: 'barang-keluar' },
+                { count: belumKembali, title: 'Peminjaman Belum Dikembalikan', bg: 'bg-red-700', page: 'barang-keluar' }
+            ];
+
+            const activeSales = appState.salesTeam
+                .filter(s => s.status === 'Aktif')
+                .map(s => {
+                    const omzetToday = appState.salesTransactions.filter(t => t.salesId === s.id && t.tanggal === today).reduce((a, t) => a + (Number(t.total) || 0), 0);
+                    const omzetAll = appState.salesTransactions.filter(t => t.salesId === s.id).reduce((a, t) => a + (Number(t.total) || 0), 0);
+                    const pct = s.target > 0 ? Math.min(100, Math.round((omzetAll / s.target) * 100)) : 0;
+                    return { ...s, omzetToday, omzetAll, pct };
+                })
+                .sort((a, b) => b.omzetAll - a.omzetAll);
+
+            el.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    ${cards.map(c => `
+                        <div onclick="navigate('${c.page}')" class="cursor-pointer ${c.bg} text-white rounded-2xl shadow-md overflow-hidden flex flex-col justify-between transition hover:-translate-y-0.5">
+                            <div class="p-4">
+                                <div class="font-display font-extrabold text-3xl">${c.count}</div>
+                                <div class="font-bold text-sm mt-1">${c.title}</div>
+                            </div>
+                            <div class="bg-black/15 px-4 py-2 text-xs font-semibold text-center">More info →</div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                    <h3 class="font-display font-bold text-slate-900 text-base">Detail Login</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-xs text-slate-500 block mb-1">Nama</span>
+                            <strong class="text-slate-900 font-display text-base">${u.name}</strong>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-xs text-slate-500 block mb-1">Username</span>
+                            <strong class="text-slate-900 font-mono text-base">${u.username}</strong>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-xs text-slate-500 block mb-1">Level Hak Akses</span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold uppercase">${u.role}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div onclick="navigate('penjualan')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-brand-300 transition">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Omzet Penjualan Hari Ini</span>
+                        <p class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">${formatRupiah(omzetHariIni)}</p>
+                    </div>
+                    <div onclick="navigate('penjualan')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-brand-300 transition">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Total Omzet (1 Bulan)</span>
+                        <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-700 mt-1">${formatRupiah(totalOmzet)}</p>
+                    </div>
+                    <div onclick="navigate('sales')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-brand-300 transition">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Tenaga Sales Aktif</span>
+                        <p class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">${activeSales.length} <span class="text-sm font-medium text-slate-500">Orang</span></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900 text-base flex items-center gap-2">
+                                    <span>📊</span> Grafik Penjualan Sales (Realtime)
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">● LIVE</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Perbandingan pencapaian omzet masing-masing tenaga penjual</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <select id="chart-period-filter" onchange="renderDashboardSalesChart()" class="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-slate-50 font-medium text-slate-700">
+                                    <option value="all" selected>1 Bulan Berjalan</option>
+                                    <option value="today">Hari Ini Saja</option>
+                                </select>
+                                <button type="button" onclick="renderDashboardSalesChart(); showToast('Grafik penjualan diperbarui!', 'info');" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 text-xs font-semibold">Refresh</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5 mb-4">
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="block text-[10px] font-semibold uppercase text-slate-400">Total Omzet Grafik</span>
+                                <span id="chart-sum-total" class="font-display font-bold text-xs sm:text-sm text-slate-900">Rp 0</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                                <span class="block text-[10px] font-semibold uppercase text-amber-600">🏆 Top Sales</span>
+                                <span id="chart-sum-top" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate block">-</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                                <span class="block text-[10px] font-semibold uppercase text-emerald-600">Rata-rata Target</span>
+                                <span id="chart-sum-avg" class="font-display font-bold text-xs sm:text-sm text-emerald-700">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex-1 min-h-[250px] w-full">
+                            <canvas id="htdocsSalesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900 text-base">👥 Daftar Sales Aktif</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">${activeSales.length} tenaga penjual beroperasi</p>
+                            </div>
+                            <button type="button" onclick="navigate('sales')" class="text-xs font-semibold text-brand-600 hover:text-brand-800">Lihat Semua →</button>
+                        </div>
+
+                        <div class="space-y-3 flex-1">
+                            ${activeSales.map((s, idx) => `
+                                <div onclick="navigate('sales')" class="cursor-pointer p-3.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-white hover:border-brand-200 transition">
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <div class="w-9 h-9 rounded-full bg-brand-700 text-white font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                                                ${s.foto ? `<img src="${s.foto}" class="w-full h-full object-cover">` : s.nama.split(' ').map(x => x[0]).join('').substring(0, 2)}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-bold text-slate-900 truncate">#${idx + 1} ${s.nama}</p>
+                                                <p class="text-[11px] text-slate-500 truncate">${s.wilayah}</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 shrink-0">● Aktif</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-slate-500">Omzet: <strong class="text-slate-800">${formatRupiah(s.omzetAll)}</strong></span>
+                                        <span class="font-semibold text-brand-700">${s.pct}% Target</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-brand-600 to-emerald-500 rounded-full" style="width: ${s.pct}%"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            renderDashboardSalesChart();
+        }
+
+        function renderDashboardSalesChart() {
+            const canvas = document.getElementById('htdocsSalesChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const period = document.getElementById('chart-period-filter')?.value || 'all';
+            const today = getTodayStr(0);
+            const activeSales = appState.salesTeam.filter(s => s.status === 'Aktif');
+
+            const labels = activeSales.map(s => s.nama);
+            const dataValues = activeSales.map(s =>
+                appState.salesTransactions
+                    .filter(t => t.salesId === s.id && (period === 'all' ? true : t.tanggal === today))
+                    .reduce((sum, t) => sum + (Number(t.total) || 0), 0)
+            );
+            const targetValues = activeSales.map(s => Number(s.target) || 0);
+
+            const totalOmzet = dataValues.reduce((a, b) => a + b, 0);
+            const maxVal = Math.max(...dataValues, 0);
+            const topIdx = dataValues.indexOf(maxVal);
+            const topName = maxVal > 0 && activeSales[topIdx] ? activeSales[topIdx].nama : 'Belum ada';
+            const avgPct = activeSales.length > 0
+                ? Math.round(activeSales.reduce((acc, s, idx) => acc + (s.target > 0 ? (dataValues[idx] / s.target) * 100 : 0), 0) / activeSales.length)
+                : 0;
+
+            const elTotal = document.getElementById('chart-sum-total');
+            const elTop = document.getElementById('chart-sum-top');
+            const elAvg = document.getElementById('chart-sum-avg');
+            if (elTotal) elTotal.textContent = formatRupiah(totalOmzet);
+            if (elTop) elTop.textContent = topName;
+            if (elAvg) elAvg.textContent = `${avgPct}%`;
+
+            if (salesChartInstance) salesChartInstance.destroy();
+            salesChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: period === 'today' ? 'Omzet Hari Ini' : 'Omzet 1 Bulan', data: dataValues, backgroundColor: ['#2563eb', '#0d9488', '#f59e0b', '#7c3aed'], borderRadius: 8, maxBarThickness: 42 },
+                        { label: 'Target Bulanan', data: targetValues, backgroundColor: 'rgba(148, 163, 184, 0.25)', borderColor: '#94a3b8', borderWidth: 1, borderRadius: 8, maxBarThickness: 42 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: (v) => 'Rp ' + Number(v / 1000000).toFixed(1) + 'jt' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. STOK BARANG (TAMBAH, EDIT, HAPUS, PRINT, EXCEL & PDF REALTIME)
+        // =========================================================================
+        function renderStokView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Stok Barang';
+            document.getElementById('page-title').textContent = `Data Stok Serial Barang (${appState.products.length})`;
+            const el = document.getElementById('app-content');
+
+            el.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+                        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                            <div class="relative flex-1 min-w-[200px] max-w-xs">
+                                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="search-stok-htdocs" oninput="filterHtdocsStokTable()" placeholder="Cari kode serial / nama..."
+                                    class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-brand-600">
+                            </div>
+                            <select id="filter-stok-kat" onchange="filterHtdocsStokTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+                                <option value="">Semua Kategori</option>
+                                <option value="Serial Alat Bantu Dengar">Serial Alat Bantu Dengar</option>
+                                <option value="Serial Monitor Tekanan Darah Elektronik">Serial Monitor Tekanan Darah Elektronik</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-printer"></i> Print
+                            </button>
+                            <button type="button" onclick="exportStokHtdocsExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-file-xls"></i> Excel (.CSV)
+                            </button>
+                            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-file-pdf"></i> PDF
+                            </button>
+                            <button type="button" onclick="openHtdocsProductModal()" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-plus"></i> Tambah Serial
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="print-area" class="overflow-x-auto rounded-xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Kode Serial</th>
+                                    <th class="py-3 px-4">Nama Produk</th>
+                                    <th class="py-3 px-4">Kategori</th>
+                                    <th class="py-3 px-4 text-center">Stok</th>
+                                    <th class="py-3 px-4 text-right">Harga Jual</th>
+                                    <th class="py-3 px-4 text-center no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="htdocs-stok-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            filterHtdocsStokTable();
+        }
+
+        function filterHtdocsStokTable() {
+            const q = (document.getElementById('search-stok-htdocs')?.value || '').toLowerCase();
+            const kat = document.getElementById('filter-stok-kat')?.value || '';
+            const tbody = document.getElementById('htdocs-stok-tbody');
+            if (!tbody) return;
+
+            const list = appState.products.filter(p =>
+                (!kat || p.kategori === kat) &&
+                (p.kode.toLowerCase().includes(q) || p.nama.toLowerCase().includes(q))
+            );
+
+            tbody.innerHTML = list.length === 0
+                ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada serial barang ditemukan.</td></tr>`
+                : list.map(p => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-mono font-bold text-brand-700">${p.kode}</td>
+                        <td class="py-3 px-4 font-medium text-slate-900">${p.nama}</td>
+                        <td class="py-3 px-4 text-slate-600">${p.kategori}</td>
+                        <td class="py-3 px-4 text-center font-bold ${p.stok <= p.minStok ? 'text-rose-600' : 'text-slate-900'}">${p.stok} ${p.satuan}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(p.hargaJual)}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                            <button type="button" onclick="openHtdocsProductModal('${p.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit"><i class="ph-bold ph-pencil-simple"></i></button>
+                            <button type="button" onclick="deleteHtdocsProduct('${p.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="ph-bold ph-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+
+        function exportStokHtdocsExcel() {
+            exportCSV(
+                `Stok_Serial_GUI_${getTodayStr(0)}.csv`,
+                ['Kode Serial', 'Nama Produk', 'Kategori', 'Stok', 'Satuan', 'Harga Jual'],
+                appState.products.map(p => [p.kode, p.nama, p.kategori, p.stok, p.satuan, p.hargaJual])
+            );
+        }
+
+        function openHtdocsProductModal(id = null) {
+            const p = id ? appState.products.find(x => x.id === id) : null;
+            openModal(p ? `Edit Serial ${p.kode}` : 'Tambah Serial Barang Baru', `
+                <form onsubmit="saveHtdocsProduct(event, '${id || ''}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Serial *</label>
+                            <input type="text" id="hp-kode" required value="${p ? p.kode : ''}" placeholder="CC-F340" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori *</label>
+                            <select id="hp-kat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="Serial Alat Bantu Dengar" ${p?.kategori === 'Serial Alat Bantu Dengar' ? 'selected' : ''}>Serial Alat Bantu Dengar</option>
+                                <option value="Serial Monitor Tekanan Darah Elektronik" ${p?.kategori === 'Serial Monitor Tekanan Darah Elektronik' ? 'selected' : ''}>Serial Monitor Tekanan Darah Elektronik</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Produk *</label>
+                        <input type="text" id="hp-nama" required value="${p ? p.nama : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Stok (Unit) *</label>
+                            <input type="number" id="hp-stok" required min="0" value="${p ? p.stok : 10}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual (Rp) *</label>
+                            <input type="number" id="hp-harga" required min="0" value="${p ? p.hargaJual : 500000}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-700 text-white">Simpan Realtime</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveHtdocsProduct(e, id) {
+            e.preventDefault();
+            const kode = document.getElementById('hp-kode').value.trim();
+            const kategori = document.getElementById('hp-kat').value;
+            const nama = document.getElementById('hp-nama').value.trim();
+            const stok = parseInt(document.getElementById('hp-stok').value, 10) || 0;
+            const hargaJual = parseInt(document.getElementById('hp-harga').value, 10) || 0;
+
+            if (id) {
+                const idx = appState.products.findIndex(x => x.id === id);
+                if (idx > -1) appState.products[idx] = { ...appState.products[idx], kode, kategori, nama, stok, hargaJual };
+                showToast(`Serial ${kode} berhasil diperbarui!`, 'success');
+            } else {
+                appState.products.unshift({
+                    id: 'BRG-' + String(Date.now()).slice(-4),
+                    kode, nama, kategori,
+                    modelKelompok: kategori === 'Serial Alat Bantu Dengar' ? 'BTE Hearing Aid Series' : 'Upper Arm BPM Series',
+                    satuan: 'Unit', hargaBeli: Math.round(hargaJual * 0.7), hargaJual, stok, minStok: 5
+                });
+                showToast(`Serial baru ${kode} berhasil ditambahkan!`, 'success');
+            }
+            saveData();
+            closeModal();
+            renderStokView();
+        }
+
+        function deleteHtdocsProduct(id) {
+            showConfirm('Hapus Serial Barang?', 'Hapus item serial ini dari stok?', () => {
+                appState.products = appState.products.filter(x => x.id !== id);
+                saveData();
+                renderStokView();
+                showToast('Serial barang dihapus.', 'info');
+            });
+        }
+
+        // =========================================================================
+        // 6. DATA DISTRIBUTOR / SUPPLIER (TAMBAH, EDIT, HAPUS REALTIME)
+        // =========================================================================
+        function renderDistributorView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Supplier';
+            document.getElementById('page-title').textContent = `Data Distributor / Supplier (${appState.distributors.length})`;
+            const el = document.getElementById('app-content');
+
+            el.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <input type="text" id="search-dist-htdocs" oninput="filterHtdocsDist()" placeholder="Cari perusahaan, PIC, alamat..."
+                            class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-brand-600">
+                        <button type="button" onclick="openHtdocsDistModal()" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                            <i class="ph-bold ph-plus"></i> Tambah Distributor
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Kode</th>
+                                    <th class="py-3 px-4">Perusahaan</th>
+                                    <th class="py-3 px-4">PIC &amp; Telepon</th>
+                                    <th class="py-3 px-4">Kategori</th>
+                                    <th class="py-3 px-4">Alamat</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="htdocs-dist-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            filterHtdocsDist();
+        }
+
+        function filterHtdocsDist() {
+            const tbody = document.getElementById('htdocs-dist-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('search-dist-htdocs')?.value || '').toLowerCase();
+            const list = appState.distributors.filter(d =>
+                d.kode.toLowerCase().includes(q) ||
+                d.nama.toLowerCase().includes(q) ||
+                d.kontak.toLowerCase().includes(q) ||
+                d.alamat.toLowerCase().includes(q) ||
+                d.kategori.toLowerCase().includes(q)
+            );
+
+            tbody.innerHTML = list.length === 0
+                ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data distributor / supplier ditemukan.</td></tr>`
+                : list.map(d => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-mono font-bold text-brand-700">${d.kode}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">${d.nama}</td>
+                        <td class="py-3 px-4 text-xs"><strong class="text-slate-800 block">${d.kontak}</strong><span class="text-slate-500">${d.telepon}</span></td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">${d.kategori}</span></td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${d.alamat}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <button type="button" onclick="openHtdocsDistModal('${d.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit"><i class="ph-bold ph-pencil-simple"></i></button>
+                            <button type="button" onclick="deleteHtdocsDist('${d.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="ph-bold ph-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+
+        function openHtdocsDistModal(id = null) {
+            const d = id ? appState.distributors.find(x => x.id === id) : null;
+            openModal(d ? `Edit Distributor (${d.nama})` : 'Tambah Distributor / Supplier Baru', `
+                <form onsubmit="saveHtdocsDist(event, '${id || ''}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Supplier *</label>
+                            <input type="text" id="hdst-kode" required value="${d ? d.kode : 'SUP-ALK-0' + (appState.distributors.length + 1)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Perusahaan *</label>
+                            <input type="text" id="hdst-nama" required value="${d ? d.nama : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kontak / PIC *</label>
+                            <input type="text" id="hdst-kontak" required value="${d ? d.kontak : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">No. Telepon *</label>
+                            <input type="text" id="hdst-telp" required value="${d ? d.telepon : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Pasokan *</label>
+                        <input type="text" id="hdst-kat" required value="${d ? d.kategori : 'Alat Kesehatan'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap *</label>
+                        <textarea id="hdst-alamat" required rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">${d ? d.alamat : ''}</textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-700 text-white">Simpan Distributor</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveHtdocsDist(e, id) {
+            e.preventDefault();
+            const kode = document.getElementById('hdst-kode').value.trim();
+            const nama = document.getElementById('hdst-nama').value.trim();
+            const kontak = document.getElementById('hdst-kontak').value.trim();
+            const telepon = document.getElementById('hdst-telp').value.trim();
+            const kategori = document.getElementById('hdst-kat').value.trim();
+            const alamat = document.getElementById('hdst-alamat').value.trim();
+
+            if (id) {
+                const idx = appState.distributors.findIndex(x => x.id === id);
+                if (idx > -1) appState.distributors[idx] = { ...appState.distributors[idx], kode, nama, kontak, telepon, kategori, alamat };
+                showToast(`Distributor "${nama}" berhasil diperbarui!`, 'success');
+            } else {
+                appState.distributors.push({ id: 'DST-' + String(Date.now()).slice(-4), kode, nama, kontak, telepon, kategori, alamat });
+                showToast(`Distributor baru "${nama}" berhasil ditambahkan!`, 'success');
+            }
+            saveData();
+            closeModal();
+            renderDistributorView();
+        }
+
+        function deleteHtdocsDist(id) {
+            const target = appState.distributors.find(d => d.id === id);
+            showConfirm('Hapus Distributor?', `Hapus data supplier "${target ? target.nama : ''}"?`, () => {
+                appState.distributors = appState.distributors.filter(d => d.id !== id);
+                saveData();
+                renderDistributorView();
+                showToast('Data distributor dihapus.', 'info');
+            });
+        }
+
+        // =========================================================================
+        // 7. DATA SALES & KUNJUNGAN 1 BULAN (FOTO + TANDA TANGAN DIGITAL)
+        // =========================================================================
+        function renderSalesView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Sales & Kunjungan';
+            document.getElementById('page-title').textContent = `Data Sales & Kunjungan 1 Bulan (${appState.salesTeam.length})`;
+            const el = document.getElementById('app-content');
+
+            el.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-slate-900 text-base">Daftar Tenaga Sales &amp; Rekap 1 Bulan</h3>
+                            <p class="text-xs text-slate-500">Kelola profil, wilayah, target bulanan, foto, dan tanda tangan digital tim sales.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="openHtdocsVisitModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-map-pin-plus"></i> Catat Kunjungan
+                            </button>
+                            <button type="button" onclick="openHtdocsSalesModal()" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-user-plus"></i> Tambah Sales
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Nama Sales</th>
+                                    <th class="py-3 px-4">Wilayah</th>
+                                    <th class="py-3 px-4">No. HP</th>
+                                    <th class="py-3 px-4">Target &amp; Pencapaian</th>
+                                    <th class="py-3 px-4 text-center">Tanda Tangan</th>
+                                    <th class="py-3 px-4 text-center">Status</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${appState.salesTeam.length === 0 ? `
+                                    <tr>
+                                        <td colspan="7" class="py-10 px-4 text-center text-slate-400">
+                                            Belum ada data sales. Klik &ldquo;Tambah Sales&rdquo; untuk menambahkan.
+                                        </td>
+                                    </tr>
+                                ` : appState.salesTeam.map(s => {
+                                    const omzet = appState.salesTransactions
+                                        .filter(t => t.salesId === s.id)
+                                        .reduce((sum, t) => sum + (Number(t.total) || 0), 0);
+                                    const pct = s.target > 0 ? Math.min(100, Math.round((omzet / s.target) * 100)) : 0;
+                                    const kVal = Number(s.kunjunganBulanIni) || 0;
+                                    const kTar = Number(s.targetKunjungan) || 25;
+                                    return `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="py-3 px-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden border border-slate-200">
+                                                        ${s.foto ? `<img src="${s.foto}" alt="${s.nama}" class="w-full h-full object-cover">` : s.nama.split(' ').map(x => x[0]).join('').substring(0, 2)}
+                                                    </div>
+                                                    <div>
+                                                        <span class="font-bold text-slate-900 block">${s.nama}</span>
+                                                        <span class="text-xs text-slate-400 font-mono">${kVal}/${kTar} Kunjungan • ${s.closingBulanIni || 0} Order</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-3 px-4 text-slate-600">${s.wilayah}</td>
+                                            <td class="py-3 px-4 font-mono text-xs text-slate-700">${s.hp || '-'}</td>
+                                            <td class="py-3 px-4">
+                                                <span class="font-bold text-brand-700 text-xs block">${formatRupiah(s.target)}</span>
+                                                <span class="text-xs text-slate-500 block">Realisasi: <strong class="text-slate-800">${formatRupiah(omzet)}</strong> (${pct}%)</span>
+                                            </td>
+                                            <td class="py-3 px-4 text-center">
+                                                ${s.ttd ? `<img src="${s.ttd}" alt="TTD ${s.nama}" class="h-8 mx-auto rounded border border-slate-200 bg-white">` : '<span class="text-xs text-slate-400">-</span>'}
+                                            </td>
+                                            <td class="py-3 px-4 text-center">
+                                                <button type="button" onclick="toggleHtdocsSalesStatus('${s.id}')" class="px-2.5 py-1 rounded-full text-xs font-semibold ${s.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                                                    ${s.status === 'Aktif' ? '● Aktif' : '○ Nonaktif'}
+                                                </button>
+                                            </td>
+                                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                                <button type="button" onclick="openHtdocsSalesModal('${s.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit"><i class="ph-bold ph-pencil-simple"></i></button>
+                                                <button type="button" onclick="deleteHtdocsSales('${s.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="ph-bold ph-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-slate-900 text-base">Riwayat Kunjungan Lapangan Sales (Periode 1 Bulan)</h3>
+                            <p class="text-xs text-slate-500">Catatan kunjungan RS, klinik, dan apotek beserta dokumentasi &amp; tanda tangan.</p>
+                        </div>
+                        <select id="filter-visit-sales" onchange="filterHtdocsVisits()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+                            <option value="">Semua Sales</option>
+                            ${appState.salesTeam.map(s => `<option value="${s.id}">${s.nama}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Nama Sales</th>
+                                    <th class="py-3 px-4">Tujuan &amp; Aktivitas</th>
+                                    <th class="py-3 px-4 text-center">Bukti / TTD</th>
+                                    <th class="py-3 px-4 text-center">Hasil</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="htdocs-visits-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            filterHtdocsVisits();
+        }
+
+        function toggleHtdocsSalesStatus(salesId) {
+            const sls = appState.salesTeam.find(s => s.id === salesId);
+            if (!sls) return;
+            sls.status = sls.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+            saveData();
+            renderSalesView();
+            showToast(`Status ${sls.nama} diubah menjadi ${sls.status}.`, 'info');
+        }
+
+        function openHtdocsSalesModal(salesId = null) {
+            const sls = salesId ? appState.salesTeam.find(s => s.id === salesId) : null;
+            openModal(sls ? `Edit Data Sales (${sls.nama})` : 'Tambah Tenaga Sales Baru', `
+                <form onsubmit="saveHtdocsSalesForm(event, '${salesId || ''}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+                            <input type="text" id="h-sls-nama" required value="${sls ? sls.nama : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp *</label>
+                            <input type="text" id="h-sls-hp" required value="${sls ? (sls.hp || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Wilayah Pemasaran *</label>
+                        <input type="text" id="h-sls-wilayah" required value="${sls ? sls.wilayah : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Bulanan (Rp) *</label>
+                            <input type="number" id="h-sls-target" required min="0" value="${sls ? sls.target : 25000000}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Kunjungan/Bln</label>
+                            <input type="number" id="h-sls-tkunj" min="1" value="${sls ? (sls.targetKunjungan || 25) : 25}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Status *</label>
+                            <select id="h-sls-status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="Aktif" ${!sls || sls.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                                <option value="Nonaktif" ${sls?.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Profil Sales</label>
+                            <input type="file" id="h-sls-foto" accept="image/*" class="w-full text-xs text-slate-600">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-semibold text-slate-600">Tanda Tangan Digital</label>
+                                <button type="button" onclick="clearSignaturePad('sls-sig-canvas')" class="text-[11px] text-rose-600 font-semibold">Bersihkan</button>
+                            </div>
+                            <canvas id="sls-sig-canvas" width="260" height="80" class="w-full border border-slate-300 rounded-xl bg-white cursor-crosshair"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-700 text-white">Simpan Realtime</button>
+                    </div>
+                </form>
+            `);
+            setTimeout(() => initSignaturePad('sls-sig-canvas', sls?.ttd || ''), 30);
+        }
+
+        function saveHtdocsSalesForm(e, existingId) {
+            e.preventDefault();
+            const nama = document.getElementById('h-sls-nama').value.trim();
+            const hp = document.getElementById('h-sls-hp').value.trim();
+            const wilayah = document.getElementById('h-sls-wilayah').value.trim();
+            const target = parseInt(document.getElementById('h-sls-target').value, 10) || 0;
+            const targetKunjungan = parseInt(document.getElementById('h-sls-tkunj').value, 10) || 25;
+            const status = document.getElementById('h-sls-status').value;
+
+            const sigCanvas = document.getElementById('sls-sig-canvas');
+            const ttdData = sigCanvas && sigCanvas.dataset.dirty === '1' ? sigCanvas.toDataURL('image/png') : '';
+
+            readImageFileAsDataUrl(document.getElementById('h-sls-foto'), (fotoData) => {
+                if (existingId) {
+                    const idx = appState.salesTeam.findIndex(s => s.id === existingId);
+                    if (idx > -1) {
+                        const prev = appState.salesTeam[idx];
+                        appState.salesTeam[idx] = {
+                            ...prev, nama, hp, wilayah, target, targetKunjungan, status,
+                            foto: fotoData || prev.foto || '',
+                            ttd: ttdData || prev.ttd || ''
+                        };
+                    }
+                    showToast(`Data sales "${nama}" berhasil diperbarui secara realtime!`, 'success');
+                } else {
+                    appState.salesTeam.push({
+                        id: 'SLS-' + String(Date.now()).slice(-4),
+                        nama, hp, wilayah, target, targetKunjungan, status,
+                        kunjunganBulanIni: 0, closingBulanIni: 0,
+                        foto: fotoData || '',
+                        ttd: ttdData || createSvgBadge('TTD ' + nama)
+                    });
+                    showToast(`Tenaga sales baru "${nama}" berhasil ditambahkan!`, 'success');
+                }
+                saveData();
+                closeModal();
+                renderSalesView();
+            });
+        }
+
+        function deleteHtdocsSales(salesId) {
+            const target = appState.salesTeam.find(s => s.id === salesId);
+            showConfirm('Hapus Data Sales?', `Hapus tenaga penjual "${target ? target.nama : ''}"?`, () => {
+                appState.salesTeam = appState.salesTeam.filter(s => s.id !== salesId);
+                saveData();
+                renderSalesView();
+                showToast('Data sales dihapus.', 'info');
+            });
+        }
+
+        function filterHtdocsVisits() {
+            const tbody = document.getElementById('htdocs-visits-tbody');
+            if (!tbody) return;
+            const salesId = document.getElementById('filter-visit-sales')?.value || '';
+            const visits = (appState.salesVisits || []).filter(v => !salesId || v.salesId === salesId);
+
+            tbody.innerHTML = visits.length === 0
+                ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat kunjungan.</td></tr>`
+                : visits.map(v => {
+                    const sls = appState.salesTeam.find(s => s.id === v.salesId);
+                    const badgeCls = v.hasil === 'Closing Order'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : v.hasil === 'Follow Up Penawaran'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-sky-100 text-sky-700';
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${v.tanggal}</td>
+                            <td class="py-3 px-4 font-bold text-slate-900">${sls ? sls.nama : v.salesId}</td>
+                            <td class="py-3 px-4"><strong class="text-slate-800 block">${v.tujuan}</strong><span class="text-xs text-slate-500">${v.jenis} • ${v.catatan || '-'}</span></td>
+                            <td class="py-3 px-4 text-center">
+                                <div class="inline-flex items-center gap-1.5">
+                                    ${v.foto ? `<img src="${v.foto}" alt="Foto ${v.tujuan}" class="h-8 w-8 rounded object-cover border border-slate-200">` : ''}
+                                    ${v.ttd ? `<img src="${v.ttd}" alt="TTD ${v.tujuan}" class="h-8 rounded border border-slate-200 bg-white">` : '<span class="text-xs text-slate-400">-</span>'}
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${v.hasil}</span></td>
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <button type="button" onclick="openHtdocsVisitModal('${v.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit"><i class="ph-bold ph-pencil-simple"></i></button>
+                                <button type="button" onclick="deleteHtdocsVisit('${v.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="ph-bold ph-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+        }
+
+        function openHtdocsVisitModal(visitId = null) {
+            const v = visitId ? (appState.salesVisits || []).find(x => x.id === visitId) : null;
+            openModal(v ? 'Edit Kunjungan Sales (1 Bulan)' : 'Catat Kunjungan Sales (1 Bulan)', `
+                <form onsubmit="saveHtdocsVisit(event, '${visitId || ''}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Kunjungan *</label>
+                            <input type="date" id="vst-tanggal" required value="${v ? v.tanggal : getTodayStr(0)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tenaga Sales *</label>
+                            <select id="vst-sales" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                ${appState.salesTeam.map(s => `<option value="${s.id}" ${v?.salesId === s.id ? 'selected' : ''}>${s.nama}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">RS / Klinik / Apotek Tujuan *</label>
+                        <input type="text" id="vst-tujuan" required value="${v ? v.tujuan : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Aktivitas *</label>
+                            <input type="text" id="vst-jenis" required value="${v ? v.jenis : 'Presentasi & Demo Alkes'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Hasil Kunjungan *</label>
+                            <select id="vst-hasil" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="Closing Order" ${v?.hasil === 'Closing Order' ? 'selected' : ''}>Closing Order</option>
+                                <option value="Follow Up Penawaran" ${v?.hasil === 'Follow Up Penawaran' ? 'selected' : ''}>Follow Up Penawaran</option>
+                                <option value="Prospek Baru" ${v?.hasil === 'Prospek Baru' ? 'selected' : ''}>Prospek Baru</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Kunjungan</label>
+                        <input type="text" id="vst-catatan" value="${v ? (v.catatan || '') : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Dokumentasi Kunjungan</label>
+                            <input type="file" id="vst-foto" accept="image/*" class="w-full text-xs text-slate-600">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-semibold text-slate-600">Tanda Tangan Digital</label>
+                                <button type="button" onclick="clearSignaturePad('vst-sig-canvas')" class="text-[11px] text-rose-600 font-semibold">Bersihkan</button>
+                            </div>
+                            <canvas id="vst-sig-canvas" width="260" height="80" class="w-full border border-slate-300 rounded-xl bg-white cursor-crosshair"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-700 text-white">Simpan Kunjungan</button>
+                    </div>
+                </form>
+            `);
+            setTimeout(() => initSignaturePad('vst-sig-canvas', v?.ttd || ''), 30);
+        }
+
+        function saveHtdocsVisit(e, visitId) {
+            e.preventDefault();
+            const tanggal = document.getElementById('vst-tanggal').value;
+            const salesId = document.getElementById('vst-sales').value;
+            const tujuan = document.getElementById('vst-tujuan').value.trim();
+            const jenis = document.getElementById('vst-jenis').value.trim();
+            const hasil = document.getElementById('vst-hasil').value;
+            const catatan = document.getElementById('vst-catatan').value.trim();
+
+            const sigCanvas = document.getElementById('vst-sig-canvas');
+            const ttdData = sigCanvas && sigCanvas.dataset.dirty === '1' ? sigCanvas.toDataURL('image/png') : '';
+
+            readImageFileAsDataUrl(document.getElementById('vst-foto'), (fotoData) => {
+                if (!appState.salesVisits) appState.salesVisits = [];
+                if (visitId) {
+                    const idx = appState.salesVisits.findIndex(x => x.id === visitId);
+                    if (idx > -1) {
+                        const prev = appState.salesVisits[idx];
+                        appState.salesVisits[idx] = {
+                            ...prev, tanggal, salesId, tujuan, jenis, hasil, catatan,
+                            foto: fotoData || prev.foto || '',
+                            ttd: ttdData || prev.ttd || ''
+                        };
+                    }
+                    showToast('Catatan kunjungan diperbarui!', 'success');
+                } else {
+                    appState.salesVisits.unshift({
+                        id: 'KNJ-' + String(Date.now()).slice(-4),
+                        tanggal, salesId, tujuan, jenis, hasil, catatan,
+                        foto: fotoData || '',
+                        ttd: ttdData || createSvgBadge('TTD PIC Tujuan')
+                    });
+                    const sls = appState.salesTeam.find(s => s.id === salesId);
+                    if (sls) {
+                        sls.kunjunganBulanIni = (Number(sls.kunjunganBulanIni) || 0) + 1;
+                        if (hasil === 'Closing Order') sls.closingBulanIni = (Number(sls.closingBulanIni) || 0) + 1;
+                    }
+                    showToast('Kunjungan sales berhasil dicatat!', 'success');
+                }
+                saveData();
+                closeModal();
+                renderSalesView();
+            });
+        }
+
+        function deleteHtdocsVisit(visitId) {
+            showConfirm('Hapus Kunjungan?', 'Hapus catatan kunjungan ini?', () => {
+                appState.salesVisits = (appState.salesVisits || []).filter(v => v.id !== visitId);
+                saveData();
+                renderSalesView();
+                showToast('Catatan kunjungan dihapus.', 'info');
+            });
+        }
+
+        // =========================================================================
+        // 8. RIWAYAT TRANSAKSI PENJUALAN 1 BULAN (REALTIME TAMBAH & EDIT)
+        // =========================================================================
+        function renderPenjualanView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Penjualan (1 Bulan)';
+            document.getElementById('page-title').textContent = 'Riwayat Transaksi Penjualan (1 Bulan)';
+            const el = document.getElementById('app-content');
+
+            el.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                            <input type="text" id="search-tx-htdocs" oninput="filterHtdocsTxTable()" placeholder="Cari No. Nota / Pelanggan..."
+                                class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-brand-600">
+                            <select id="filter-tx-sales" onchange="filterHtdocsTxTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+                                <option value="">Semua Sales</option>
+                                ${appState.salesTeam.map(s => `<option value="${s.id}">${s.nama}</option>`).join('')}
+                            </select>
+                            <select id="filter-tx-period" onchange="filterHtdocsTxTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+                                <option value="30" selected>1 Bulan Terakhir (30 Hari)</option>
+                                <option value="today">Hari Ini Saja</option>
+                                <option value="all">Semua Riwayat</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="openHtdocsTxModal()" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0">
+                            <i class="ph-bold ph-plus"></i> Tambah Transaksi
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">No. Nota</th>
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Nama Sales</th>
+                                    <th class="py-3 px-4">Pelanggan</th>
+                                    <th class="py-3 px-4 text-right">Total</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="htdocs-tx-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            filterHtdocsTxTable();
+        }
+
+        function filterHtdocsTxTable() {
+            const tbody = document.getElementById('htdocs-tx-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('search-tx-htdocs')?.value || '').toLowerCase();
+            const salesId = document.getElementById('filter-tx-sales')?.value || '';
+            const period = document.getElementById('filter-tx-period')?.value || '30';
+            const today = getTodayStr(0);
+            const cutoff30 = getTodayStr(-30);
+
+            const list = appState.salesTransactions.filter(t => {
+                const matchQ = t.id.toLowerCase().includes(q) || t.pelanggan.toLowerCase().includes(q) || (t.keterangan || '').toLowerCase().includes(q);
+                const matchS = !salesId || t.salesId === salesId;
+                const matchP = period === 'all' ? true : period === 'today' ? t.tanggal === today : t.tanggal >= cutoff30;
+                return matchQ && matchS && matchP;
+            });
+
+            tbody.innerHTML = list.length === 0
+                ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada transaksi pada periode ini.</td></tr>`
+                : list.map(t => {
+                    const sls = appState.salesTeam.find(s => s.id === t.salesId);
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">${t.id}</td>
+                            <td class="py-3 px-4 text-slate-600">${t.tanggal}</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">${sls ? sls.nama : (t.salesId || '-')}</td>
+                            <td class="py-3 px-4"><strong class="text-slate-900 block">${t.pelanggan}</strong><span class="text-xs text-slate-500">${t.keterangan || ''}</span></td>
+                            <td class="py-3 px-4 text-right font-bold text-emerald-700">${formatRupiah(t.total)}</td>
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <button type="button" onclick="openHtdocsTxModal('${t.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50"><i class="ph-bold ph-pencil-simple"></i></button>
+                                <button type="button" onclick="deleteHtdocsTx('${t.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i class="ph-bold ph-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+        }
+
+        function openHtdocsTxModal(txId = null) {
+            const tx = txId ? appState.salesTransactions.find(t => t.id === txId) : null;
+            openModal(tx ? `Edit Transaksi ${tx.id}` : 'Tambah Transaksi Penjualan', `
+                <form onsubmit="saveHtdocsTx(event, '${txId || ''}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Transaksi *</label>
+                            <input type="date" id="htx-tgl" required value="${tx ? tx.tanggal : getTodayStr(0)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sales *</label>
+                            <select id="htx-sales" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                ${appState.salesTeam.map(s => `<option value="${s.id}" ${tx?.salesId === s.id ? 'selected' : ''}>${s.nama}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pelanggan (RS / Klinik / Apotek) *</label>
+                        <input type="text" id="htx-pelanggan" required value="${tx ? tx.pelanggan : ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Rincian Item</label>
+                            <input type="text" id="htx-ket" value="${tx ? (tx.keterangan || '') : ''}" placeholder="Contoh: 5x CC-F302" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Nilai (Rp) *</label>
+                            <input type="number" id="htx-total" required min="0" value="${tx ? tx.total : 2500000}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-700 text-white">Simpan Transaksi</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveHtdocsTx(e, txId) {
+            e.preventDefault();
+            const tanggal = document.getElementById('htx-tgl').value;
+            const salesId = document.getElementById('htx-sales').value;
+            const pelanggan = document.getElementById('htx-pelanggan').value.trim();
+            const keterangan = document.getElementById('htx-ket').value.trim();
+            const total = parseInt(document.getElementById('htx-total').value, 10) || 0;
+
+            if (txId) {
+                const idx = appState.salesTransactions.findIndex(t => t.id === txId);
+                if (idx > -1) appState.salesTransactions[idx] = { ...appState.salesTransactions[idx], tanggal, salesId, pelanggan, keterangan, total };
+                showToast(`Transaksi ${txId} berhasil diperbarui!`, 'success');
+            } else {
+                const newId = `INV-${tanggal.replace(/-/g, '')}-${String(appState.salesTransactions.length + 1).padStart(3, '0')}`;
+                appState.salesTransactions.unshift({ id: newId, tanggal, salesId, pelanggan, keterangan, total });
+                showToast(`Transaksi baru ${newId} berhasil disimpan!`, 'success');
+            }
+            saveData();
+            closeModal();
+            renderPenjualanView();
+        }
+
+        function deleteHtdocsTx(txId) {
+            showConfirm('Hapus Transaksi?', `Hapus nota ${txId}?`, () => {
+                appState.salesTransactions = appState.salesTransactions.filter(t => t.id !== txId);
+                saveData();
+                renderPenjualanView();
+                showToast('Transaksi dihapus.', 'info');
+            });
+        }
+
+        // =========================================================================
+        // 9. BARANG MASUK, BARANG KELUAR, LAPORAN & PENGATURAN
+        // =========================================================================
+        function renderBarangMasukView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Barang Masuk';
+            document.getElementById('page-title').textContent = 'Riwayat Barang Masuk';
+            document.getElementById('app-content').innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">ID</th>
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-4">Serial Barang</th>
+                                <th class="py-3 px-4 text-center">Qty</th>
+                                <th class="py-3 px-4">Surat Jalan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${appState.incomingGoods.map(bm => {
+                                const p = appState.products.find(x => x.id === bm.productId);
+                                return `<tr><td class="py-3 px-4 font-mono font-bold text-teal-700">${bm.id}</td><td class="py-3 px-4">${bm.tanggal}</td><td class="py-3 px-4">${p ? p.kode + ' - ' + p.nama : bm.productId}</td><td class="py-3 px-4 text-center font-bold text-emerald-700">+${bm.qty}</td><td class="py-3 px-4 font-mono text-xs">${bm.noSuratJalan || '-'}</td></tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderBarangKeluarView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Barang Keluar';
+            document.getElementById('page-title').textContent = 'Barang Keluar & Peminjaman';
+            document.getElementById('app-content').innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">ID</th>
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-4">Serial Barang</th>
+                                <th class="py-3 px-4">Penerima</th>
+                                <th class="py-3 px-4 text-center">Status Peminjaman</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${appState.outgoingGoods.map(bk => {
+                                const p = appState.products.find(x => x.id === bk.productId);
+                                return `<tr><td class="py-3 px-4 font-mono font-bold text-rose-700">${bk.id}</td><td class="py-3 px-4">${bk.tanggal}</td><td class="py-3 px-4">${p ? p.kode + ' - ' + p.nama : bk.productId}</td><td class="py-3 px-4">${bk.penerima}</td><td class="py-3 px-4 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${bk.statusPeminjaman === 'Dikembalikan' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${bk.statusPeminjaman}</span></td></tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderLaporanView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Laporan';
+            document.getElementById('page-title').textContent = 'Laporan Stok & Performa Penjualan';
+            document.getElementById('app-content').innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+                        <h3 class="font-display font-bold text-slate-900">Rekapitulasi Stok &amp; Penjualan</h3>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="exportStokHtdocsExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Ekspor Excel (.CSV)</button>
+                            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Cetak PDF</button>
+                        </div>
+                    </div>
+                    <div id="print-area" class="overflow-x-auto rounded-xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr><th class="py-2.5 px-4">Kode</th><th class="py-2.5 px-4">Produk</th><th class="py-2.5 px-4 text-center">Stok</th><th class="py-2.5 px-4 text-right">Harga Jual</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${appState.products.map(p => `<tr><td class="py-2 px-4 font-mono font-bold">${p.kode}</td><td class="py-2 px-4">${p.nama}</td><td class="py-2 px-4 text-center font-bold">${p.stok} ${p.satuan}</td><td class="py-2 px-4 text-right">${formatRupiah(p.hargaJual)}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPengaturanView() {
+            document.getElementById('breadcrumb-parent').textContent = 'htdocs / Pengaturan';
+            document.getElementById('page-title').textContent = 'Pengaturan Pengguna & Hak Akses';
+            document.getElementById('app-content').innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                            <tr><th class="py-3 px-4">Nama</th><th class="py-3 px-4">Username</th><th class="py-3 px-4">Role / Hak Akses</th><th class="py-3 px-4 text-center">Status</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${appState.users.map(u => `<tr><td class="py-3 px-4 font-bold text-slate-900">${u.name}</td><td class="py-3 px-4 font-mono">${u.username}</td><td class="py-3 px-4"><span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">${u.role}</span></td><td class="py-3 px-4 text-center">${u.status}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 10. ROUTER & INISIALISASI
+        // =========================================================================
+        function renderCurrentView() {
+            switch (currentPage) {
+                case 'dashboard': renderDashboardView(); break;
+                case 'stok': renderStokView(); break;
+                case 'distributor': renderDistributorView(); break;
+                case 'sales': renderSalesView(); break;
+                case 'penjualan': renderPenjualanView(); break;
+                case 'barang-masuk': renderBarangMasukView(); break;
+                case 'barang-keluar': renderBarangKeluarView(); break;
+                case 'laporan': renderLaporanView(); break;
+                case 'pengaturan': renderPengaturanView(); break;
+                default: renderDashboardView(); break;
+            }
+        }
+
+        function updateClock() {
+            const el = document.getElementById('live-clock');
+            if (!el) return;
+            const now = new Date();
+            el.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + ' • ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        // Ekspos seluruh handler ke window agar tombol onclick selalu berjalan
+        Object.assign(window, {
+            navigate, toggleSidebar, handleLoginSubmit, handleLogout, confirmResetDemo,
+            closeModal, renderDashboardSalesChart,
+            filterHtdocsStokTable, exportStokHtdocsExcel, openHtdocsProductModal, saveHtdocsProduct, deleteHtdocsProduct,
+            filterHtdocsDist, openHtdocsDistModal, saveHtdocsDist, deleteHtdocsDist,
+            filterHtdocsVisits, toggleHtdocsSalesStatus, openHtdocsSalesModal, saveHtdocsSalesForm, deleteHtdocsSales,
+            openHtdocsVisitModal, saveHtdocsVisit, deleteHtdocsVisit, clearSignaturePad,
+            filterHtdocsTxTable, openHtdocsTxModal, saveHtdocsTx, deleteHtdocsTx
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+            checkAuth();
+        });
+    </script>
+</body>
+</html>
